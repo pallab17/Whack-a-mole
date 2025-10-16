@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🐹 Whack-a-Mole</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: darkgreen;
+      color: white;
+    }
+
+    h1 {
+      margin-top: 20px;
+    }
+
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(3, 120px);
+      grid-gap: 20px;
+      justify-content: center;
+      margin-top: 40px;
+    }
+
+    .hole {
+      width: 120px;
+      height: 120px;
+      background: saddlebrown;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .mole {
+      width: 80px;
+      height: 80px;
+      background: peru;
+      border-radius: 50%;
+      position: absolute;
+      bottom: -80px;
+      left: 20px;
+      transition: bottom 0.3s;
+    }
+
+    .up {
+      bottom: 10px;
+    }
+
+    #controls {
+      margin-top: 30px;
+    }
+
+    button {
+      padding: 10px 20px;
+      margin: 5px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: crimson;
+      color: white;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background: red;
+      transform: scale(1.05);
+    }
+
+    #score {
+      font-size: 22px;
+      margin-top: 20px;
+    }
+
+    #message {
+      font-size: 24px;
+      color: gold;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🐹 Whack-a-Mole</h1>
+  <p id="score">Score: 0</p>
+  <div class="game-board">
+    <div class="hole"><div class="mole"></div></div>
+    <div class="hole"><div class="mole"></div></div>
+    <div class="hole"><div class="mole"></div></div>
+    <div class="hole"><div class="mole"></div></div>
+    <div class="hole"><div class="mole"></div></div>
+    <div class="hole"><div class="mole"></div></div>
+    <div class="hole"><div class="mole"></div></div>
+    <div class="hole"><div class="mole"></div></div>
+    <div class="hole"><div class="mole"></div></div>
+  </div>
+
+  <div id="controls">
+    <button onclick="startGame()">Start</button>
+    <button onclick="resetGame()">Reset</button>
+  </div>
+
+  <p id="message"></p>
+
+  <script>
+    const moles = document.querySelectorAll('.mole');
+    let score = 0;
+    let gameActive = false;
+    let moleInterval;
+    let timer;
+
+    function randomMole() {
+      const random = Math.floor(Math.random() * moles.length);
+      return moles[random];
+    }
+
+    function showMole() {
+      const mole = randomMole();
+      mole.classList.add('up');
+      setTimeout(() => mole.classList.remove('up'), 800);
+    }
+
+    function startGame() {
+      if (gameActive) return;
+      score = 0;
+      document.getElementById('score').textContent = `Score: ${score}`;
+      document.getElementById('message').textContent = '';
+      gameActive = true;
+
+      moleInterval = setInterval(showMole, 900);
+      timer = setTimeout(endGame, 30000); // 30 seconds
+    }
+
+    function endGame() {
+      clearInterval(moleInterval);
+      gameActive = false;
+      document.getElementById('message').textContent = `Game Over! Final Score: ${score}`;
+    }
+
+    function resetGame() {
+      clearInterval(moleInterval);
+      clearTimeout(timer);
+      score = 0;
+      gameActive = false;
+      document.getElementById('score').textContent = `Score: ${score}`;
+      document.getElementById('message').textContent = 'Press Start to play again!';
+    }
+
+    moles.forEach(mole => {
+      mole.addEventListener('click', () => {
+        if (!gameActive || !mole.classList.contains('up')) return;
+        score++;
+        document.getElementById('score').textContent = `Score: ${score}`;
+        mole.classList.remove('up');
+      });
+    });
+  </script>
+</body>
+</html>
